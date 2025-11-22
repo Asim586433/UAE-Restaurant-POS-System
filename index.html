@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UAE Restaurant POS System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #0d47a1;
+            --secondary: #f57c00;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background-color: var(--primary);
+            color: white;
+            padding: 20px 0;
+            transition: all 0.3s;
+        }
+        
+        .logo {
+            text-align: center;
+            padding: 20px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .logo h2 {
+            font-size: 1.5rem;
+        }
+        
+        .nav-links {
+            list-style: none;
+        }
+        
+        .nav-links li {
+            padding: 12px 20px;
+            border-left: 4px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .nav-links li.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .nav-links li:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+        
+        .nav-links i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .header h1 {
+            font-size: 1.8rem;
+            color: var(--primary);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        /* Dashboard Cards */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .card-header h3 {
+            font-size: 1.1rem;
+            color: var(--dark);
+        }
+        
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+        
+        .card-icon.orders {
+            background-color: var(--primary);
+        }
+        
+        .card-icon.revenue {
+            background-color: var(--success);
+        }
+        
+        .card-icon.customers {
+            background-color: var(--info);
+        }
+        
+        .card-icon.inventory {
+            background-color: var(--warning);
+        }
+        
+        .card-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .card-text {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        /* POS Section */
+        .pos-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+        
+        .categories {
+            display: flex;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        
+        .category-btn {
+            padding: 10px 20px;
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 30px;
+            margin-right: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        .category-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .menu-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .menu-item {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .menu-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .menu-item img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            border-radius: var(--border-radius);
+            margin-bottom: 10px;
+        }
+        
+        .menu-item h4 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+        
+        .menu-item .price {
+            color: var(--primary);
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .order-summary {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            height: fit-content;
+        }
+        
+        .order-summary h3 {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .order-items {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+        
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .item-info {
+            flex: 1;
+        }
+        
+        .item-name {
+            font-weight: 500;
+        }
+        
+        .item-price {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .item-quantity {
+            display: flex;
+            align-items: center;
+        }
+        
+        .quantity-btn {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            border: 1px solid #e0e0e0;
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .quantity {
+            margin: 0 10px;
+        }
+        
+        .order-totals {
+            border-top: 1px solid #e0e0e0;
+            padding-top: 15px;
+        }
+        
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .total-row.final {
+            font-weight: bold;
+            font-size: 1.1rem;
+            border-top: 1px solid #e0e0e0;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+        
+        .order-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 12px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background-color: #e9ecef;
+            color: var(--dark);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: var(--dark);
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--primary);
+            color: var(--primary);
+            font-weight: 500;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .data-table th, .data-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .data-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .data-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+        
+        /* Page Content */
+        .page-content {
+            display: none;
+        }
+        
+        .page-content.active {
+            display: block;
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .pos-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+            }
+            
+            .nav-links {
+                display: flex;
+                overflow-x: auto;
+            }
+            
+            .nav-links li {
+                border-left: none;
+                border-bottom: 4px solid transparent;
+                white-space: nowrap;
+            }
+            
+            .nav-links li.active {
+                border-left: none;
+                border-bottom: 4px solid var(--secondary);
+            }
+        }
+        
+        .text-danger {
+            color: var(--danger);
+        }
+        
+        .text-success {
+            color: var(--success);
+        }
+        
+        .text-warning {
+            color: var(--warning);
+        }
+        
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-completed {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: var(--success);
+        }
+        
+        .status-pending {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: var(--warning);
+        }
+        
+        .status-cancelled {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: var(--danger);
+        }
+        
+        .chart-container {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .chart-placeholder {
+            height: 300px;
+            background-color: #f8f9fa;
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <h2>UAE Restaurant POS</h2>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-page="dashboard"><a href="#"><i class="fas fa-chart-bar"></i> Dashboard</a></li>
+                <li data-page="pos"><a href="#"><i class="fas fa-cash-register"></i> POS</a></li>
+                <li data-page="inventory"><a href="#"><i class="fas fa-boxes"></i> Inventory</a></li>
+                <li data-page="staff"><a href="#"><i class="fas fa-users"></i> Staff</a></li>
+                <li data-page="expenses"><a href="#"><i class="fas fa-receipt"></i> Expenses</a></li>
+                <li data-page="reports"><a href="#"><i class="fas fa-chart-line"></i> Reports</a></li>
+                <li data-page="settings"><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h1 id="page-title">Dashboard</h1>
+                <div class="user-info">
+                    <img src="https://i.pravatar.cc/40" alt="User">
+                    <span>Manager</span>
+                </div>
+            </div>
+            
+            <!-- Dashboard Page -->
+            <div class="page-content active" id="dashboard">
+                <!-- Dashboard Cards -->
+                <div class="dashboard-cards">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Today's Orders</h3>
+                            <div class="card-icon orders"><i class="fas fa-clipboard-list"></i></div>
+                        </div>
+                        <div class="card-value">47</div>
+                        <div class="card-text">+12% from yesterday</div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Revenue</h3>
+                            <div class="card-icon revenue"><i class="fas fa-money-bill-wave"></i></div>
+                        </div>
+                        <div class="card-value">AED 3,850</div>
+                        <div class="card-text">+8% from yesterday</div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Customers</h3>
+                            <div class="card-icon customers"><i class="fas fa-users"></i></div>
+                        </div>
+                        <div class="card-value">124</div>
+                        <div class="card-text">+15% from yesterday</div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Low Stock</h3>
+                            <div class="card-icon inventory"><i class="fas fa-box-open"></i></div>
+                        </div>
+                        <div class="card-value">8</div>
+                        <div class="card-text">Items need restocking</div>
+                    </div>
+                </div>
+                
+                <!-- Recent Orders -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Recent Orders</h3>
+                        <a href="#" class="btn btn-primary" id="view-all-orders">View All</a>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Type</th>
+                                <th>Items</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>#ORD-0012</td>
+                                <td>Dine-In</td>
+                                <td>3 Items</td>
+                                <td>AED 145.00</td>
+                                <td><span class="status-badge status-completed">Completed</span></td>
+                                <td>12:45 PM</td>
+                            </tr>
+                            <tr>
+                                <td>#ORD-0011</td>
+                                <td>Delivery</td>
+                                <td>5 Items</td>
+                                <td>AED 210.00</td>
+                                <td><span class="status-badge status-pending">In Progress</span></td>
+                                <td>12:30 PM</td>
+                            </tr>
+                            <tr>
+                                <td>#ORD-0010</td>
+                                <td>Takeaway</td>
+                                <td>2 Items</td>
+                                <td>AED 75.00</td>
+                                <td><span class="status-badge status-completed">Completed</span></td>
+                                <td>11:55 AM</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- POS Page -->
+            <div class="page-content" id="pos">
+                <div class="pos-container">
+                    <div class="menu-section">
+                        <div class="categories">
+                            <div class="category-btn active" data-category="all">All Items</div>
+                            <div class="category-btn" data-category="appetizers">Appetizers</div>
+                            <div class="category-btn" data-category="mains">Main Courses</div>
+                            <div class="category-btn" data-category="desserts">Desserts</div>
+                            <div class="category-btn" data-category="drinks">Drinks</div>
+                        </div>
+                        
+                        <div class="menu-items">
+                            <!-- Menu items will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="order-summary">
+                        <h3>Current Order</h3>
+                        <div class="form-group">
+                            <label class="form-label">Order Type</label>
+                            <select class="form-control" id="orderType">
+                                <option value="dine-in">Dine-In</option>
+                                <option value="takeaway">Takeaway</option>
+                                <option value="delivery">Delivery</option>
+                            </select>
+                        </div>
+                        
+                        <div class="order-items">
+                            <!-- Order items will be populated by JavaScript -->
+                        </div>
+                        
+                        <div class="order-totals">
+                            <div class="total-row">
+                                <span>Subtotal:</span>
+                                <span>AED <span id="subtotal">0.00</span></span>
+                            </div>
+                            <div class="total-row">
+                                <span>VAT (5%):</span>
+                                <span>AED <span id="vat">0.00</span></span>
+                            </div>
+                            <div class="total-row final">
+                                <span>Total:</span>
+                                <span>AED <span id="total">0.00</span></span>
+                            </div>
+                        </div>
+                        
+                        <div class="order-actions">
+                            <button class="btn btn-secondary" id="clearOrder">Clear</button>
+                            <button class="btn btn-success" id="processPayment">Process Payment</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Inventory Page -->
+            <div class="page-content" id="inventory">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Inventory Management</h3>
+                        <button class="btn btn-primary" id="addInventoryItem">Add Item</button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Category</th>
+                                <th>Current Stock</th>
+                                <th>Low Stock Alert</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Chicken Breast</td>
+                                <td>Protein</td>
+                                <td>15 kg</td>
+                                <td>10 kg</td>
+                                <td class="text-success">OK</td>
+                                <td><button class="btn btn-primary">Restock</button></td>
+                            </tr>
+                            <tr>
+                                <td>Basmati Rice</td>
+                                <td>Grains</td>
+                                <td>8 kg</td>
+                                <td>15 kg</td>
+                                <td class="text-danger">Low</td>
+                                <td><button class="btn btn-primary">Restock</button></td>
+                            </tr>
+                            <tr>
+                                <td>Tomatoes</td>
+                                <td>Vegetables</td>
+                                <td>5 kg</td>
+                                <td>8 kg</td>
+                                <td class="text-danger">Low</td>
+                                <td><button class="btn btn-primary">Restock</button></td>
+                            </tr>
+                            <tr>
+                                <td>Lamb Chops</td>
+                                <td>Protein</td>
+                                <td>12 kg</td>
+                                <td>10 kg</td>
+                                <td class="text-success">OK</td>
+                                <td><button class="btn btn-primary">Restock</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Staff Page -->
+            <div class="page-content" id="staff">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Staff Management</h3>
+                        <button class="btn btn-primary" id="addStaff">Add Staff</button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Position</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Salary</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Ahmed Al-Mansoori</td>
+                                <td>Manager</td>
+                                <td>ahmed@restaurant.com</td>
+                                <td>+971 50 123 4567</td>
+                                <td>AED 8,000</td>
+                                <td><span class="status-badge status-completed">Active</span></td>
+                                <td>
+                                    <button class="btn btn-warning">Edit</button>
+                                    <button class="btn btn-danger">Remove</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Fatima Al-Hashmi</td>
+                                <td>Cashier</td>
+                                <td>fatima@restaurant.com</td>
+                                <td>+971 50 234 5678</td>
+                                <td>AED 4,500</td>
+                                <td><span class="status-badge status-completed">Active</span></td>
+                                <td>
+                                    <button class="btn btn-warning">Edit</button>
+                                    <button class="btn btn-danger">Remove</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Khalid Al-Rashid</td>
+                                <td>Chef</td>
+                                <td>khalid@restaurant.com</td>
+                                <td>+971 50 345 6789</td>
+                                <td>AED 6,500</td>
+                                <td><span class="status-badge status-completed">Active</span></td>
+                                <td>
+                                    <button class="btn btn-warning">Edit</button>
+                                    <button class="btn btn-danger">Remove</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Expenses Page -->
+            <div class="page-content" id="expenses">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Expense Tracking</h3>
+                        <button class="btn btn-primary" id="addExpense">Add Expense</button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Payment Method</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>2023-10-15</td>
+                                <td>Food Supplies</td>
+                                <td>Vegetables and Fruits</td>
+                                <td>AED 850</td>
+                                <td>Credit Card</td>
+                                <td>
+                                    <button class="btn btn-warning">Edit</button>
+                                    <button class="btn btn-danger">Delete</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>2023-10-14</td>
+                                <td>Utilities</td>
+                                <td>Electricity Bill</td>
+                                <td>AED 1,200</td>
+                                <td>Bank Transfer</td>
+                                <td>
+                                    <button class="btn btn-warning">Edit</button>
+                                    <button class="btn btn-danger">Delete</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>2023-10-12</td>
+                                <td>Equipment</td>
+                                <td>New Oven</td>
+                                <td>AED 3,500</td>
+                                <td>Cash</td>
+                                <td>
+                                    <button class="btn btn-warning">Edit</button>
+                                    <button class="btn btn-danger">Delete</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Reports Page -->
+            <div class="page-content" id="reports">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Monthly Profit & Loss Report</h3>
+                        <div>
+                            <select class="form-control" style="display: inline-block; width: auto;">
+                                <option>October 2023</option>
+                                <option>September 2023</option>
+                                <option>August 2023</option>
+                            </select>
+                            <button class="btn btn-primary">Generate Report</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h4>Revenue vs Expenses</h4>
+                        <div class="chart-placeholder">
+                            Revenue vs Expenses Chart Visualization
+                        </div>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Amount</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Total Revenue</td>
+                                <td class="text-success">AED 85,400</td>
+                                <td>100%</td>
+                            </tr>
+                            <tr>
+                                <td>Food Costs</td>
+                                <td class="text-danger">AED 32,500</td>
+                                <td>38%</td>
+                            </tr>
+                            <tr>
+                                <td>Labor Costs</td>
+                                <td class="text-danger">AED 18,200</td>
+                                <td>21%</td>
+                            </tr>
+                            <tr>
+                                <td>Operating Expenses</td>
+                                <td class="text-danger">AED 12,800</td>
+                                <td>15%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Net Profit</strong></td>
+                                <td class="text-success"><strong>AED 21,900</strong></td>
+                                <td><strong>26%</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Settings Page -->
+            <div class="page-content" id="settings">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>System Settings</h3>
+                    </div>
+                    <div style="padding: 20px;">
+                        <div class="form-group">
+                            <label class="form-label">Restaurant Name</label>
+                            <input type="text" class="form-control" value="Al Dar Restaurant">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">VAT Percentage</label>
+                            <input type="number" class="form-control" value="5" min="0" max="100">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Currency</label>
+                            <select class="form-control">
+                                <option>AED (UAE Dirham)</option>
+                                <option>USD (US Dollar)</option>
+                                <option>EUR (Euro)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Receipt Footer Text</label>
+                            <textarea class="form-control" rows="3">Thank you for dining with us! We hope to see you again soon.</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Low Stock Alert Level</label>
+                            <input type="number" class="form-control" value="10" min="1">
+                        </div>
+                        <button class="btn btn-success">Save Settings</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Menu Data
+        const menuItems = [
+            { id: 1, name: "Hummus", category: "appetizers", price: 18, image: "https://images.unsplash.com/photo-1623428187961-79115a0e8c1a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80" },
+            { id: 2, name: "Fattoush Salad", category: "appetizers", price: 22, image: "https://images.unsplash.com/photo-1546793665-c74683f339c1?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" },
+            { id: 3, name: "Chicken Shawarma", category: "mains", price: 32, image: "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" },
+            { id: 4, name: "Mixed Grill", category: "mains", price: 65, image: "https://images.unsplash.com/photo-1594041680534-e8c8cdebd659?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" },
+            { id: 5, name: "Kunafa", category: "desserts", price: 25, image: "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" },
+            { id: 6, name: "Baklava", category: "desserts", price: 20, image: "https://images.unsplash.com/photo-1588347818121-c7ed3ede50a9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" },
+            { id: 7, name: "Arabic Coffee", category: "drinks", price: 12, image: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" },
+            { id: 8, name: "Mint Lemonade", category: "drinks", price: 15, image: "https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" }
+        ];
+
+        // Current Order
+        let currentOrder = [];
+        
+        // DOM Elements
+        const menuItemsContainer = document.querySelector('.menu-items');
+        const orderItemsContainer = document.querySelector('.order-items');
+        const subtotalElement = document.getElementById('subtotal');
+        const vatElement = document.getElementById('vat');
+        const totalElement = document.getElementById('total');
+        const clearOrderBtn = document.getElementById('clearOrder');
+        const processPaymentBtn = document.getElementById('processPayment');
+        const categoryButtons = document.querySelectorAll('.category-btn');
+        const navLinks = document.querySelectorAll('.nav-links li');
+        const pageContents = document.querySelectorAll('.page-content');
+        const pageTitle = document.getElementById('page-title');
+        
+        // Initialize the menu
+        function initializeMenu() {
+            menuItemsContainer.innerHTML = '';
+            menuItems.forEach(item => {
+                const menuItemElement = document.createElement('div');
+                menuItemElement.className = 'menu-item';
+                menuItemElement.setAttribute('data-id', item.id);
+                menuItemElement.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}">
+                    <h4>${item.name}</h4>
+                    <div class="price">AED ${item.price}</div>
+                `;
+                menuItemElement.addEventListener('click', () => addToOrder(item));
+                menuItemsContainer.appendChild(menuItemElement);
+            });
+        }
+        
+        // Add item to order
+        function addToOrder(item) {
+            const existingItem = currentOrder.find(orderItem => orderItem.id === item.id);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                currentOrder.push({
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    quantity: 1
+                });
+            }
+            
+            updateOrderSummary();
+        }
+        
+        // Update order summary
+        function updateOrderSummary() {
+            orderItemsContainer.innerHTML = '';
+            
+            if (currentOrder.length === 0) {
+                orderItemsContainer.innerHTML = '<p>No items added yet</p>';
+                subtotalElement.textContent = '0.00';
+                vatElement.textContent = '0.00';
+                totalElement.textContent = '0.00';
+                return;
+            }
+            
+            let subtotal = 0;
+            
+            currentOrder.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+                
+                const orderItemElement = document.createElement('div');
+                orderItemElement.className = 'order-item';
+                orderItemElement.innerHTML = `
+                    <div class="item-info">
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-price">AED ${item.price}</div>
+                    </div>
+                    <div class="item-quantity">
+                        <button class="quantity-btn minus" data-id="${item.id}">-</button>
+                        <span class="quantity">${item.quantity}</span>
+                        <button class="quantity-btn plus" data-id="${item.id}">+</button>
+                    </div>
+                `;
+                orderItemsContainer.appendChild(orderItemElement);
+            });
+            
+            // Calculate VAT and total
+            const vat = subtotal * 0.05;
+            const total = subtotal + vat;
+            
+            subtotalElement.textContent = subtotal.toFixed(2);
+            vatElement.textContent = vat.toFixed(2);
+            totalElement.textContent = total.toFixed(2);
+            
+            // Add event listeners to quantity buttons
+            document.querySelectorAll('.quantity-btn.minus').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = parseInt(e.target.getAttribute('data-id'));
+                    decreaseQuantity(id);
+                });
+            });
+            
+            document.querySelectorAll('.quantity-btn.plus').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = parseInt(e.target.getAttribute('data-id'));
+                    increaseQuantity(id);
+                });
+            });
+        }
+        
+        // Increase item quantity
+        function increaseQuantity(id) {
+            const item = currentOrder.find(orderItem => orderItem.id === id);
+            if (item) {
+                item.quantity += 1;
+                updateOrderSummary();
+            }
+        }
+        
+        // Decrease item quantity
+        function decreaseQuantity(id) {
+            const itemIndex = currentOrder.findIndex(orderItem => orderItem.id === id);
+            if (itemIndex !== -1) {
+                if (currentOrder[itemIndex].quantity > 1) {
+                    currentOrder[itemIndex].quantity -= 1;
+                } else {
+                    currentOrder.splice(itemIndex, 1);
+                }
+                updateOrderSummary();
+            }
+        }
+        
+        // Clear order
+        function clearOrder() {
+            currentOrder = [];
+            updateOrderSummary();
+        }
+        
+        // Process payment
+        function processPayment() {
+            if (currentOrder.length === 0) {
+                alert('Please add items to the order before processing payment.');
+                return;
+            }
+            
+            const orderType = document.getElementById('orderType').value;
+            const total = parseFloat(totalElement.textContent);
+            
+            alert(`Payment processed successfully for ${orderType} order!\nTotal: AED ${total.toFixed(2)}`);
+            
+            // In a real system, this would connect to a payment gateway
+            // For demo purposes, we'll just clear the order
+            clearOrder();
+        }
+        
+        // Filter menu by category
+        function filterMenuByCategory(category) {
+            const menuItemElements = document.querySelectorAll('.menu-item');
+            
+            menuItemElements.forEach(item => {
+                const itemId = parseInt(item.getAttribute('data-id'));
+                const menuItem = menuItems.find(item => item.id === itemId);
+                
+                if (category === 'all' || menuItem.category === category) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+        
+        // Switch pages
+        function switchPage(pageId) {
+            // Update navigation
+            navLinks.forEach(link => {
+                if (link.getAttribute('data-page') === pageId) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+            
+            // Update page content
+            pageContents.forEach(content => {
+                if (content.id === pageId) {
+                    content.classList.add('active');
+                } else {
+                    content.classList.remove('active');
+                }
+            });
+            
+            // Update page title
+            const pageTitles = {
+                'dashboard': 'Dashboard',
+                'pos': 'Point of Sale',
+                'inventory': 'Inventory Management',
+                'staff': 'Staff Management',
+                'expenses': 'Expense Tracking',
+                'reports': 'Reports & Analytics',
+                'settings': 'System Settings'
+            };
+            
+            pageTitle.textContent = pageTitles[pageId];
+        }
+        
+        // Event Listeners
+        clearOrderBtn.addEventListener('click', clearOrder);
+        processPaymentBtn.addEventListener('click', processPayment);
+        
+        categoryButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                categoryButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                filterMenuByCategory(btn.getAttribute('data-category'));
+            });
+        });
+        
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                switchPage(link.getAttribute('data-page'));
+            });
+        });
+        
+        // Initialize the application
+        initializeMenu();
+        updateOrderSummary();
+    </script>
+</body>
+</html>
